@@ -1,0 +1,169 @@
+	1. 1.设置一个函数(赋值函数)
+	2. Void 函数名（参数）{
+	3. 赋值}
+	4. 2.初始化构造表（构造函数）
+	5. 类名（参数）：变量（参数1）……{
+	6. }
+	7. 3.类外定义成员函数：
+	8. 返回类型 类名：：函数名（参数表）
+	9. 构造函数没有返回值所以不写返回类型
+	10. 4.含构造函数时在创建对象时要在对象名后对其中变量赋值。例如
+	11. Sales s(99,"2021-5-1")/
+	12. 5.指针
+	13. Int*p=a
+	14. 此时a；是一个指针 这一句是指设置一个指针p
+	15. 这里的*是指代p的类型是指针并不表示解引用所以可以看成p=a很明显错了p是指针应该是一个变量的地址所以这种情况只能是a是一个指针
+	16. Int*p=&a是正确的设置一个p指针指向a的地址
+	17. 类指针
+	18. 指向普通对象：
+	19. Date *p=&d
+	20. 指向数组
+	21. Date *p=d
+	22. 指向new出来的对象
+	23. Date *p=new Date()
+	24. NEW出来对象只能用指针来控制
+	25. 6，友元函数设置
+	class ClassA{
+	 int privateData; // 声明ClassB的特定成员函数为友元
+	 friend void ClassB::accessClassA(ClassA& obj);
+	 public: 
+	ClassA(int data) : privateData(data) {} };
+	 class ClassB { 
+	public:
+	 void accessClassA(ClassA& obj) {
+	 // 可以访问ClassA的私有成员 std::cout << "Accessing ClassA's private data: " << obj.privateData << std::endl; }
+	 };
+	就是谁被访问谁就作声明
+	另一个就设置友元就行设置的语法是
+	 friend+类型+函数名+参数表（const 类名 & 对象名（可加可不加）
+	声明：
+	Friend+类型+类名（访问的类）：：访问类的函数名（const 被访问类名&被访问对象名）
+	谁是声明了友元谁的数据就会被另一方共享
+	7.友元类
+	被声明了友元的类中的所有数据都会被共享
+	类外声明
+	Friend class +类名
+	类内：
+	Friend class 作为友元的类名
+	设置后数据将被共享
+	8.类模板
+	是的！类模板的核心思想正是“前期不绑定具体类型，后期使用时再动态指定”。这种设计允许你在编写代码时先定义通用的逻辑框架，等到实际需要使用时（即实例化模板时），再通过模板参数指定具体类型。这种延迟类型绑定的特性，正是泛型编程的强大之处。
+	设置类模板的方法为template<typename 类型参数名（随意取）>里面的typename可以改成class
+	然后下面就接上定义的类里面的类的所有类型都改为你取的类型名
+	用类模板定义对象
+	类模板名<实际类型名>对象名；有构造函数对象名后要加上实参表列。
+	9.定义对象数组
+	class Point { int x, y; public: Point(int a, int b) : x(a), y(b) { std::cout << "Constructor: " << x << ", " << y << "\n"; } }; int main() { Point points[2] = { {1, 2}, {3, 4} }; // 调用带参构造函数 return 0; 
+	10.派生类声明
+	Class+派生类名：继承方式 基类名
+	继承方式指private,public,protect;
+	声明派生类要添加析构函数和构造函数；
+	因为派生类不继承构造函数和析构函数；
+	基类继承后的除私有成员其他所有成员都将继承给派生类拥有访问权限只有基类的私有成员只有基类的函数能访问其私有成员（封装性）
+	虚基类和虚函数是C++中两个重要的概念，它们在面向对象编程里有着不同但又非常关键的作用，下面分别详细介绍。
+	
+	### 虚基类的作用
+	#### 1. 解决菱形继承问题
+	在多继承中，如果一个派生类通过多条路径继承同一个基类，就会出现菱形继承的情况，这会导致数据冗余和二义性问题。虚基类可以有效解决这些问题。
+	- **问题描述**：假设有一个基类`A`，`B`和`C`都继承自`A`，`D`又同时继承自`B`和`C`。这样`D`中会有两份`A`的成员，造成数据冗余，并且在访问`A`的成员时会产生二义性。
+	- **示例代码**：
+	```cpp
+	#include <iostream>
+	class A {
+	public:
+	    int value;
+	};
+	class B : virtual public A {};
+	class C : virtual public A {};
+	class D : public B, public C {};
+	
+	int main() {
+	    D d;
+	    d.value = 10; // 不会产生二义性，因为虚基类只保留一份A的成员
+	    std::cout << d.value << std::endl;
+	    return 0;
+	}
+	```
+	- **解释**：在上述代码中，`B`和`C`都虚继承自`A`，这样`D`中只会有一份`A`的成员，避免了数据冗余和二义性问题。
+	
+	#### 2. 保证数据的一致性
+	由于虚基类在派生类中只存在一份实例，所以可以保证数据的一致性。无论通过哪个派生类路径访问虚基类的成员，访问的都是同一个实例。
+	- **示例场景**：在游戏开发中，如果有一个基类表示游戏角色的基本属性（如生命值），多个派生类（如战士、法师等）通过不同路径继承该基类，使用虚基类可以确保所有派生类访问和修改的是同一个生命值实例，避免数据不一致的问题。
+	
+	### 虚函数的作用
+	#### 1. 实现运行时多态
+	运行时多态是面向对象编程的重要特性之一，虚函数是实现运行时多态的关键机制。通过基类指针或引用调用虚函数时，会根据实际对象的类型来决定调用哪个派生类的函数实现。
+	- **示例代码**：
+	```cpp
+	#include <iostream>
+	class Shape {
+	public:
+	    virtual void draw() {
+	        std::cout << "Drawing a generic shape." << std::endl;
+	    }
+	};
+	class Circle : public Shape {
+	public:
+	    void draw() override {
+	        std::cout << "Drawing a circle." << std::endl;
+	    }
+	};
+	class Square : public Shape {
+	public:
+	    void draw() override {
+	        std::cout << "Drawing a square." << std::endl;
+	    }
+	};
+	
+	int main() {
+	    Shape* shape1 = new Circle();
+	    Shape* shape2 = new Square();
+	    shape1->draw(); // 输出 "Drawing a circle."
+	    shape2->draw(); // 输出 "Drawing a square."
+	    delete shape1;
+	    delete shape2;
+	    return 0;
+	}
+	```
+	- **解释**：在上述代码中，`Shape`类的`draw`函数是虚函数，`Circle`和`Square`类重写了该函数。通过基类指针`Shape*`调用`draw`函数时，会根据实际对象的类型（`Circle`或`Square`）来调用相应的函数实现，实现了运行时多态。
+	
+	#### 2. 提高代码的可扩展性和可维护性
+	使用虚函数可以在不修改基类代码的情况下，通过派生类来扩展功能。当需要添加新的派生类时，只需要重写虚函数即可，不会影响到已有的代码。
+	- **示例场景**：在游戏开发中，基类可以定义一些通用的游戏对象行为（如移动、攻击等），派生类可以根据不同的游戏角色（如玩家角色、敌人角色等）重写这些虚函数，实现不同的行为。这样在添加新的游戏角色时，只需要创建新的派生类并重写相应的虚函数，而不需要修改基类的代码。
+	
+	#### 3. 实现接口抽象
+	通过纯虚函数可以定义抽象类，抽象类不能实例化，它的主要作用是为派生类提供一个统一的接口。派生类必须实现抽象类中的纯虚函数，从而保证派生类具有特定的功能。
+	- **示例代码**：
+	```cpp
+	#include <iostream>
+	class Animal {
+	public:
+	    virtual void makeSound() = 0; // 纯虚函数
+	};
+	class Dog : public Animal {
+	public:
+	    void makeSound() override {
+	        std::cout << "Woof!" << std::endl;
+	    }
+	};
+	class Cat : public Animal {
+	public:
+	    void makeSound() override {
+	        std::cout << "Meow!" << std::endl;
+	    }
+	};
+	
+	int main() {
+	    // Animal a; // 错误，抽象类不能实例化
+	    Animal* dog = new Dog();
+	    Animal* cat = new Cat();
+	    dog->makeSound(); // 输出 "Woof!"
+	    cat->makeSound(); // 输出 "Meow!"
+	    delete dog;
+	    delete cat;
+	    return 0;
+	}
+	```
+	- **解释**：在上述代码中，`Animal`类是抽象类，`makeSound`是纯虚函数。`Dog`和`Cat`类继承自`Animal`类，并实现了`makeSound`函数。通过基类指针可以调用派生类的`makeSound`函数，实现了接口的抽象和多态性。
+	 定义虚函数的时候在参数列表后面加上override可以标记虚函数
+	即参数类型+函数名（）override{}
